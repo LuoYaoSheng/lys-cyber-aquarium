@@ -1,0 +1,470 @@
+<!doctype html>
+<!--
+SPDX-License-Identifier: MIT
+MIT License
+
+Copyright (c) 2026 LuoYaoSheng
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LYS 分光盒裁切生成器 V0.3</title>
+<style>
+:root{color-scheme:light;--ink:#16252b;--muted:#607079;--line:#dbe4e6;--surface:#fff;--accent:#087d82;--pale:#edf7f6;--bg:#f4f7f7;--warn:#8a5516}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+.top{background:white;border-bottom:1px solid var(--line)}.top-inner{max-width:1120px;margin:auto;display:flex;align-items:center;gap:14px;padding:16px 22px}.brand{font-size:19px;font-weight:800;letter-spacing:-.055em;color:#176167}.top small{color:var(--muted)}
+main{max-width:1120px;margin:auto;padding:28px 22px 48px}.intro{margin-bottom:24px}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;line-height:1.2;margin:0 0 8px}p{margin:0}.intro p,.muted{color:var(--muted)}
+.workspace{display:grid;grid-template-columns:305px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}.controls{position:sticky;top:16px}.subhead{font-size:16px;font-weight:750;margin:0 0 16px}.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.preset{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px;font-size:13px;color:var(--ink)}.preset:hover,.preset.on{border-color:var(--accent);background:var(--pale);color:var(--accent)}
+.fields{display:grid;gap:14px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}input,select{width:100%;padding:10px 11px;border:1px solid #cfdadd;border-radius:8px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #9dd7d7;outline-offset:1px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.unit{font-size:12px;color:var(--muted)}details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px}details .pair{margin-top:12px}
+.result{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.result span{display:block;font-size:12px;color:var(--muted)}.big{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--accent)}.tiny{font-size:12px;color:var(--muted);margin-top:9px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}.tab{border:none;background:transparent;color:var(--muted);border-radius:7px;padding:9px 12px;font-weight:650;font-size:14px}.tab.on{color:var(--accent);background:var(--pale)}.tab:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab-body{padding-top:18px}.headline{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:12px}.headline h2{font-size:19px;margin:0 0 4px;letter-spacing:-.02em}.headline p{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-size:13px;font-weight:650}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:10px 0}th{text-align:left;font-size:12px;color:var(--muted);font-weight:650;background:#f5f8f8}td,th{padding:12px 10px;border-bottom:1px solid var(--line)}td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}.note{background:#f5f8f8;border-radius:9px;padding:12px 14px;color:var(--muted);font-size:13px;margin-top:14px}.warning{color:#805019;background:#fff6e8;border:1px solid #eddbb8;border-radius:9px;padding:12px;margin:12px 0;font-size:13px}.good{color:#187563;font-size:13px}
+.pages{background:#e6ecec;border-radius:10px;padding:14px;display:grid;gap:16px;justify-items:center}.paper{width:min(100%,550px);background:#fff;box-shadow:0 3px 14px #12252b1a;line-height:0}.paper svg{display:block;width:100%;height:auto}.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12px;margin:12px 0}.legline{display:inline-block;width:22px;border-top:1.5px solid #222;vertical-align:middle;margin-right:5px}.legline.dashed{border-top-style:dashed}.legslot{display:inline-block;width:16px;height:5px;border:1px solid #222;vertical-align:middle;margin-right:5px}
+.steps{padding-left:19px;color:var(--muted);font-size:13px}.steps li{margin:5px 0}.summary-bar{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}.data{flex:1;min-width:120px;background:#f4f8f8;border-radius:9px;padding:12px}.data span{display:block;color:var(--muted);font-size:12px}.data strong{font-size:17px}.error{color:#a33;font-size:13px;margin-top:8px}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c3439;color:white;padding:9px 16px;border-radius:8px;z-index:5}
+
+.right-stack{display:grid;gap:16px;min-width:0}.orientation{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px;border:1px solid var(--line);background:#f3f7f7;border-radius:10px}.orient-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:7px;padding:10px 5px;background:transparent;color:var(--muted);font-size:13px;font-weight:650}.orient-btn.on{background:white;color:var(--accent);box-shadow:0 1px 5px #1b58531a}.orient-icon{display:inline-block;border:1.5px solid currentColor;border-radius:2px;width:21px;height:13px}.orient-icon.portrait{width:13px;height:21px}.dimhint{font-size:12px;color:var(--muted);margin-top:6px}
+.preview-panel{padding:16px 18px 14px}.preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.preview-top h2{margin:0;font-size:16px;letter-spacing:-.02em}.view-options{display:flex;gap:4px;background:#f2f6f6;padding:3px;border-radius:8px}.view-btn{border:0;color:var(--muted);background:transparent;padding:6px 9px;border-radius:6px;font-size:12px;font-weight:650}.view-btn.on{background:white;color:var(--accent);box-shadow:0 1px 4px #12252b12}
+.preview-stage{border:1px solid #d9e6e8;border-radius:11px;overflow:hidden;position:relative;background:#edf5f5}.preview-stage svg{display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;min-height:210px;outline-offset:-3px}.preview-stage svg:active{cursor:grabbing}.preview-stage svg:focus-visible{outline:2px solid var(--accent)}.preview-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:9px 1px 0;color:var(--muted);font-size:12px}.preview-legend{display:flex;gap:12px;flex-wrap:wrap}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.swatch.shell{background:#b6d7df;border:1px solid #759ca9}.swatch.mirror{background:#25a9bf}.swatch.screen{background:#2a4b61}.opt-check{display:flex;align-items:center;gap:5px;white-space:nowrap}.opt-check input{width:auto;margin:0;accent-color:var(--accent)}
+.preview-switch{display:flex;gap:5px;background:#f1f6f6;border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:12px}.preview-switch button{flex:1;background:transparent;border:0;color:var(--muted);border-radius:6px;padding:8px;font-size:13px;font-weight:650}.preview-switch button.on{background:white;color:var(--accent);box-shadow:0 1px 4px #12252b16}.fold-controls{padding-top:12px}.fold-controls[hidden]{display:none}.fold-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fold-bar .btn{padding:7px 10px}.fold-bar input{flex:1;min-width:90px;accent-color:var(--accent);padding:0;border:0}.fold-ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:9px}.fold-step{font-size:11px;line-height:1.3;border:1px solid var(--line);background:white;border-radius:6px;padding:7px 2px;color:var(--muted);min-height:35px}.fold-step.on{color:var(--accent);border-color:var(--accent);background:var(--pale);font-weight:700}.fold-instruction{margin-top:10px;border-radius:9px;background:#f4f8f8;padding:10px 12px;font-size:13px;color:var(--muted);min-height:62px}.fold-instruction strong{display:block;color:var(--ink);margin-bottom:3px}.swatch.tab{background:#f4b85c;border:1px solid #af6a21;padding:0}.fold-note{font-size:11px;color:var(--muted);margin-top:6px}
+#printer{display:none}.foot{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:780px){main{padding:20px 14px}.workspace{grid-template-columns:1fr;gap:14px}.controls{position:static}.panel{padding:15px}.tab{padding:9px 8px;font-size:13px}.big{font-size:20px}.pages{padding:8px}.top-inner{padding:13px 14px}td,th{padding:10px 6px}}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:white}body>*:not(#printer){display:none!important}#printer{display:block!important}.print-sheet{width:210mm;height:297mm;break-after:page;page-break-after:always;margin:0;overflow:hidden;line-height:0}.print-sheet:last-child{break-after:auto;page-break-after:auto}.print-sheet svg{width:210mm;height:297mm;display:block;max-width:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><span class="brand">LYS</span><small>硬件实验室 / 赛博鱼缸工具</small></div></header>
+<main>
+  <section class="intro"><h1>分光盒裁切生成器</h1><p>选择横屏或竖屏，预览成品和折叠装配过程，再生成实际大小裁切模板。</p></section>
+  <div class="workspace">
+    <aside class="panel controls">
+      <h2 class="subhead">输入尺寸</h2>
+      <div class="presets"><button class="preset" data-preset="mini">Mini</button><button class="preset" data-preset="pocket">Pocket Lab</button><button class="preset" data-preset="box">BOX-Lite</button></div>
+      <div class="fields">
+        <div class="field"><label>显示方向</label><div class="orientation" role="group" aria-label="显示方向"><button class="orient-btn on" data-orientation="landscape" aria-pressed="true"><i class="orient-icon"></i>横屏</button><button class="orient-btn" data-orientation="portrait" aria-pressed="false"><i class="orient-icon portrait"></i>竖屏</button></div></div>
+        <div class="field"><label for="mode">尺寸基准</label><select id="mode"><option value="screen">屏幕有效显示面积</option><option value="outer">目标盒体外尺寸</option></select></div>
+        <div class="pair">
+          <div class="field"><label for="w">长边 <span class="unit">mm</span></label><input type="number" id="w" min="5" max="500" step="0.1" value="40.6"></div>
+          <div class="field"><label for="d">短边 <span class="unit">mm</span></label><input type="number" id="d" min="5" max="500" step="0.1" value="30.5"></div>
+        </div><div id="directionHint" class="dimhint">横屏：长边作为正面宽度，短边为前后深度。</div>
+      </div>
+      <details><summary>材料与余量设置</summary><div class="pair">
+        <div class="field"><label for="t">PET 厚度 <span class="unit">mm</span></label><input type="number" id="t" min="0.2" max="2" step="0.1" value="0.5"></div>
+        <div class="field"><label for="m">每边屏幕余量 <span class="unit">mm</span></label><input type="number" id="m" min="0" max="10" step="0.1" value="0.5"></div>
+      </div></details>
+      <p id="err" class="error" role="alert"></p>
+      <div class="result"><span>目标外尺寸（宽 × 深 × 高）</span><div id="overall" class="big">–</div><div id="resultNote" class="tiny">保持45°光路，深度与高度相同。</div></div>
+      <div class="note">屏幕朝上。输入两边尺寸即可，系统按横屏／竖屏自动确定正面宽度与前后深度。请测量发光区域，而非玻璃外框。</div>
+    </aside>
+    <div class="right-stack">
+    <section class="panel preview-panel">
+      <div class="preview-top"><h2>3D 立体预览</h2><div class="view-options" role="group" aria-label="观察角度"><button class="view-btn on" data-view="iso" aria-pressed="true">立体</button><button class="view-btn" data-view="front" aria-pressed="false">正面</button><button class="view-btn" data-view="side" aria-pressed="false">侧面</button><button class="view-btn" data-view="top" aria-pressed="false">俯视</button></div></div>
+      <div class="preview-switch" role="group" aria-label="预览模式"><button class="preview-mode on" data-preview="product" aria-pressed="true">成品预览</button><button class="preview-mode" data-preview="fold" aria-pressed="false">折叠组装动画</button></div>
+      <div class="preview-stage"><svg id="preview3d" viewBox="0 0 640 355" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="可旋转分光盒三维几何预览" tabindex="0"></svg></div>
+      <div class="preview-bottom"><div class="preview-legend"><span><i class="swatch shell"></i>透明盒体</span><span><i class="swatch mirror"></i>45° 分光面</span><span><i class="swatch screen"></i>屏幕</span></div><label class="opt-check"><input type="checkbox" id="rays" checked>显示光路</label></div>
+      <div id="foldControls" class="fold-controls" hidden>
+        <div class="fold-bar"><button id="foldPlay" class="btn primary">▶ 播放</button><button id="foldPrev" class="btn" aria-label="上一步">上一步</button><button id="foldNext" class="btn" aria-label="下一步">下一步</button><input id="foldRange" aria-label="折叠进度" type="range" min="0" max="6" step=".01" value="0"><button id="foldReset" class="btn">重置</button><button id="foldFocus" class="btn" aria-pressed="false">定位特写</button></div>
+        <div class="fold-ticks" aria-label="组装步骤"><button class="fold-step on" data-step="0">展开</button><button class="fold-step" data-step="1">分光片</button><button class="fold-step" data-step="2">右侧定位</button><button class="fold-step" data-step="3">左侧定位</button><button class="fold-step" data-step="4">侧缝闭合</button><button class="fold-step" data-step="5">底盖</button><button class="fold-step" data-step="6">顶盖</button></div>
+        <div id="foldInstruction" class="fold-instruction"></div>
+        <div class="fold-note"><i class="swatch tab"></i>橙色：定位耳／扣舌及对应槽孔。动画为零厚度折叠几何示意，插入时可能需临时掰弯 PET，尚未核验实际碰撞、回弹与插扣强度。</div>
+      </div>
+    </section>
+    <section class="panel">
+      <nav class="tabs" aria-label="裁切方案"><button class="tab on" data-tab="list">1 · 尺寸与数量</button><button class="tab" data-tab="a4">2 · A4 标准裁切</button><button class="tab" data-tab="net">3 · 一体折叠插扣</button></nav>
+      <div class="tab-body" id="content"></div>
+    </section>
+    </div>
+  </div>
+  <p class="foot">V0.3 网页工具 · 三维预览仅表示几何与理想光路，不模拟折射、镀膜或亮度；V3.0 插扣的实装效果仍待验证。</p>
+</main>
+<div id="printer" aria-hidden="true"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const n=v=>Math.round(v*1000)/1000;
+const fmt=v=>Number(v).toFixed(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAGE={w:210,h:297,x:8,y:23,uw:194,uh:255};
+const PRESETS={mini:{mode:"outer",w:25.4,d:25.4},pocket:{mode:"screen",w:40.6,d:30.5},box:{mode:"screen",w:48.8,d:36.6}};
+let activeTab="list",activePreset="pocket",orientation="landscape",state=null,currentPages=[];
+let previewMode="product",foldProgress=0,foldRunning=false,foldFocus=false,foldFrame=0,foldTime=0,foldSignature="";
+let viewMode="iso",cam={yaw:Math.PI/5.5,pitch:Math.PI/7};
+const CAMERA={iso:{yaw:Math.PI/5.5,pitch:Math.PI/7},front:{yaw:0,pitch:0},side:{yaw:Math.PI/2,pitch:0},top:{yaw:0,pitch:Math.PI/2}};
+function orientedDims(a,b,dir){const long=Math.max(a,b),short=Math.min(a,b);return dir==="portrait"?{w:short,d:long}:{w:long,d:short}}
+function make3D(s,camera,showRays){
+  const CW=640,CH=355;const W=s.W,D=s.D,H=s.D;
+  const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),cp=Math.cos(camera.pitch),sp=Math.sin(camera.pitch);
+  const raw=p=>{const x=p[0]-W/2,y=p[1]-D/2,z=p[2]-H/2;const a=x*cy+y*sy,b=-x*sy+y*cy;return [a,-z*cp-b*sp,b*cp-z*sp]};
+  const v=[[0,0,0],[W,0,0],[W,D,0],[0,D,0],[0,0,H],[W,0,H],[W,D,H],[0,D,H]];
+  const rv=v.map(raw),xs=rv.map(p=>p[0]),ys=rv.map(p=>p[1]);
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+  const scale=Math.min((CW-170)/Math.max(right-left,1),(CH-110)/Math.max(bottom-top,1));
+  const ox=CW/2-(left+right)/2*scale,oy=CH/2+8-(top+bottom)/2*scale;
+  const proj=p=>{const q=raw(p);return [ox+q[0]*scale,oy+q[1]*scale,q[2]]};
+  const points=ps=>ps.map(p=>{const a=proj(p);return a[0].toFixed(2)+","+a[1].toFixed(2)}).join(" ");
+  const polygon=(ps,fill,stroke="#6c98a5",sw=1.2,opacity=1)=>`<polygon points="${points(ps)}" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  const ln3=(a,b,stroke,width=1.2,dash="",attrs="")=>{const p=proj(a),q=proj(b);return `<line x1="${p[0].toFixed(2)}" y1="${p[1].toFixed(2)}" x2="${q[0].toFixed(2)}" y2="${q[1].toFixed(2)}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${dash?'stroke-dasharray="'+dash+'"':''} ${attrs}/>`};
+  const label=(x,y,t,anchor="middle",sz=12,weight=600,col="#385b66")=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${sz}" font-weight="${weight}" fill="${col}" text-anchor="${anchor}" font-family="system-ui, sans-serif">${esc(t)}</text>`;
+  let svg=`<defs><linearGradient id="bg3" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#f8fbfb"/><stop offset="100%" stop-color="#e8f1f2"/></linearGradient><linearGradient id="mirror3" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#61d8e4" stop-opacity=".47"/><stop offset="100%" stop-color="#249eb3" stop-opacity=".25"/></linearGradient><marker id="rayArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#e68a30"/></marker></defs><rect width="640" height="355" fill="url(#bg3)"/>`;
+  // Ground guide plane and exact geometry, 45° plane runs from front top to rear bottom.
+  const screenW=s.mode==="screen"?Math.min(s.w,s.iw):s.iw,screenD=s.mode==="screen"?Math.min(s.d,s.id):s.id;
+  const sx=(W-screenW)/2,sd=(D-screenD)/2;
+  const screen=[[sx,sd,-.18],[sx+screenW,sd,-.18],[sx+screenW,sd+screenD,-.18],[sx,sd+screenD,-.18]];
+  const surfaceFaces=[
+    {p:[v[0],v[1],v[2],v[3]],fill:"rgb(158,190,198)",opacity:.25,stroke:"#839fa7"},
+    {p:[v[0],v[1],v[5],v[4]],fill:"rgb(161,202,213)",opacity:.12,stroke:"#72a3b1"},
+    {p:[v[3],v[2],v[6],v[7]],fill:"rgb(155,199,210)",opacity:.13,stroke:"#86aeba"},
+    {p:[v[0],v[3],v[7],v[4]],fill:"rgb(170,209,218)",opacity:.13,stroke:"#78a1ad"},
+    {p:[v[1],v[2],v[6],v[5]],fill:"rgb(166,205,216)",opacity:.13,stroke:"#78a1ad"},
+    {p:[v[4],v[5],v[6],v[7]],fill:"rgb(205,230,233)",opacity:.11,stroke:"#8cabb4"},
+    {p:[v[4],v[5],v[2],v[3]],fill:"url(#mirror3)",stroke:"#168c9e",sw:2.0}
+  ];
+  // Draw the dark screen before translucent shell surfaces.
+  svg+=polygon(screen,"#2e5368","#284557",1.35);
+  const sorted=surfaceFaces.map(f=>({...f,depth:f.p.reduce((a,p)=>a+raw(p)[2],0)/f.p.length})).sort((a,b)=>b.depth-a.depth);
+  for(const f of sorted)svg+=polygon(f.p,f.fill,f.stroke,f.sw||1.15,f.opacity??1);
+  for(const [i,j] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])svg+=ln3(v[i],v[j],"#7199a6",1.15);
+  // Highlight the two boundaries of the principal optical plane.
+  svg+=ln3(v[4],v[5],"#087f97",2.0)+ln3(v[3],v[2],"#087f97",1.8);
+  if(showRays){const x=W*.52,y=D*.53,z=H*(1-y/D);svg+=ln3([x,y,0],[x,y,z],"#e68a30",2.7,"","marker-end='url(#rayArrow)'")+ln3([x,y,z],[x,0,z],"#e68a30",2.7,"","marker-end='url(#rayArrow)'");}
+  // Dimension labels are in a stable top-left overlay (never overlap the model).
+  svg+=`<rect x="14" y="13" width="188" height="39" rx="8" fill="#ffffff" fill-opacity=".92" stroke="#d6e5e7"/>`;
+  svg+=label(24,28,(s.orientation==="portrait"?"竖屏":"横屏")+" · 外尺寸", "start",10.7,600,"#59727c");
+  svg+=label(24,43,fmt(W)+" × "+fmt(D)+" × "+fmt(H)+" mm","start",13,700,"#20535e");
+  // Add a front-facing direction marker below the model if it remains visible.
+  const a=proj([W/2,0,0]),b=proj([W/2,-D*.22,0]);
+  let flx=Math.max(42,Math.min(600,b[0])),fly=Math.max(65,Math.min(334,b[1]+15));
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])>9){svg+=ln3([W/2,0,0],[W/2,-D*.20,0],"#486e79",1.2,"4 3");svg+=label(flx,fly,"正面观察","middle",11,650);}
+  const mp=proj([W*.36,D*.42,H*.58]);if(Math.abs(camera.pitch)<1.45&&Math.abs(Math.cos(camera.yaw))>.35)svg+=label(mp[0],mp[1]-9,"45° 分光面","middle",11,700,"#087384");
+  svg+=label(CW-14,CH-13,"拖动旋转 · 几何示意","end",10.5,500,"#607d86");
+  return svg;
+}
+const FOLD_STEPS=[
+  ["0 · 完整展开图","整片 PET 沿实线裁下，切开 6 个槽孔。所有蓝色虚线是折线，不要切断。"],
+  ["1 · 后板根部折起分光片","深青色分光片绕后板底边旋转 135°，成品中与底面成 45°；橙色定位耳保留在两侧。"],
+  ["2 · 右侧板定位","将右侧板向内围拢 90°。右侧 45° 斜槽对准分光片定位耳，必要时轻微弯曲 PET 让耳穿槽。"],
+  ["3 · 前板及左侧板围拢","先折前板，再折左侧板；左侧 45° 斜槽与另一枚定位耳对齐。两侧共同约束分光片角度。"],
+  ["4 · 侧缝插扣闭合","左侧板末端的折边贴到后板，两个扣舌分别插入后板的竖槽。"],
+  ["5 · 底盖闭合","底盖向内折 90°，折边靠后板，扣舌插入下方横槽。"],
+  ["6 · 顶盖闭合 / 完成","顶盖向内折 90°，扣舌插入后板上方横槽。分光片由根部折线及两侧斜槽固定，仍需实物试装确认。"]
+];
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const smooth=v=>{v=clamp01(v);return v*v*(3-2*v)};
+function foldGeometry(net,t){
+  const {W,D,H,L,P,M,flap,st,lt,sw,tw,dm,ear,ta,tb,j1,j2,dl}=net;
+  const phase=(a,b)=>smooth((t-a)/(b-a));
+  const A=Math.PI/2*phase(1,2), B=Math.PI/2*phase(2,2.52), C=Math.PI/2*phase(2.52,3);
+  const mir=3*Math.PI/4*phase(0,1), seam=Math.PI/2*phase(3,3.62), seamTab=Math.PI/2*phase(3.62,4);
+  const add=(p,q)=>p.map((v,i)=>v+q[i]), mul=(p,k)=>p.map(v=>v*k);
+  const axis=a=>[Math.cos(a),-Math.sin(a),0];
+  const origins=[[0,D,H]]; const dirs=[axis(0),axis(A),axis(A+B),axis(A+B+C)];
+  [W,D,W].forEach((len,i)=>origins.push(add(origins[i],mul(dirs[i],len))));
+  const us=[0,W,P,P+W],widths=[W,D,W,D];
+  const wall=(i,u,v)=>add(add(origins[i],mul(dirs[i],u-us[i])),[0,0,-v]);
+  const panels=[];
+  const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const slotPoly=o=>{const a=o.a*Math.PI/180;return rect(-o.l/2,-o.w/2,o.l,o.w).map(([x,y])=>[o.x+x*Math.cos(a)-y*Math.sin(a),o.y+x*Math.sin(a)+y*Math.cos(a)])};
+  const put=(id,poly,map,style="shell",holes=[],label="",labelAt=null)=>panels.push({id,flat:poly,points:poly.map(p=>map(...p)),style,holes:holes.map(h=>h.map(p=>map(...p))),label,labelPoint:labelAt?map(...labelAt):null});
+  ["后板","右侧板","正面","左侧板"].forEach((name,i)=>{
+    const ss=net.slots.filter(o=>o.x>=us[i]&&o.x<us[i]+widths[i]);
+    put("wall"+i,rect(us[i],0,widths[i],H),(u,v)=>wall(i,u,v),"shell",ss.map(slotPoly),name,[us[i]+widths[i]/2,H*.5]);
+    ss.forEach(o=>{const q=slotPoly(o);panels.push({id:"slot"+net.slots.indexOf(o),points:q.map(p=>wall(i,...p)),style:"slot",holes:[],slot:o})});
+  });
+  // Mirror plane and two ears share a single hinge; coordinates are exactly those of the cut pattern.
+  const mirror=(u,v)=>[u,D-(v-H)*Math.sin(mir),-(v-H)*Math.cos(mir)];
+  put("mirror",rect(dm,H,W-2*dm,dl),mirror,"mirror",[],"45° 分光片",[W/2,H+dl*.43]);
+  put("earL",rect(-ear,ta,dm+ear,tb-ta),mirror,"tab");
+  put("earR",rect(W-dm,ta,dm+ear,tb-ta),mirror,"tab");
+  // End seam folds round the end of the left wall, then the two tongues rotate out through the rear slots.
+  const seamRoot=wall(3,L,0), sd=axis(A+B+C+seam), td=axis(A+B+C+seam-seamTab);
+  const seamMap=(u,v)=>add(add(seamRoot,mul(sd,u-L)),[0,0,-v]);
+  const seamTabMap=(u,v)=>add(seamMap(L+flap,v),mul(td,u-L-flap));
+  put("seam",[[L,0],[L+flap,1],[L+flap,H-1],[L,H]],seamMap,"flap");
+  [j1,j2].forEach((j,i)=>put("seamTab"+i,[[L+flap,j-sw/2],[L+flap+st,j-sw/2+.5],[L+flap+st,j+sw/2-.5],[L+flap,j+sw/2]],seamTabMap,"tab"));
+  // Caps hinge on front panel; their end flaps and tongues use independent folds.
+  const cap=(isTop,start,end)=>{
+    const sign=isTop?-1:1,edge=isTop?0:H,dir=dirs[2],inward=[dir[1],-dir[0],0],vertical=[0,0,-sign];
+    const a=Math.PI/2*phase(start,start+.55),b=Math.PI/2*phase(start+.55,start+.82),c=Math.PI/2*phase(start+.82,end);
+    const mix=theta=>add(mul(vertical,Math.cos(theta)),mul(inward,Math.sin(theta)));
+    const ca=mix(a),fa=mix(a+b),ta=mix(a+b-c);
+    const yAt=r=>edge+sign*r,capMap=(u,v)=>add(wall(2,u,edge),mul(ca,sign*(v-edge)));
+    const flapMap=(u,v)=>add(capMap(u,yAt(D)),mul(fa,sign*(v-yAt(D))));
+    const tongueMap=(u,v)=>add(flapMap(u,yAt(D+flap)),mul(ta,sign*(v-yAt(D+flap))));
+    const id=isTop?"top":"bottom";
+    put(id,[[P,edge],[P+W,edge],[P+W,yAt(D)],[P,yAt(D)]],capMap,"shell",[],isTop?"顶盖":"底盖",[M,yAt(D/2)]);
+    put(id+"Flap",[[P+2,yAt(D)],[P+W-2,yAt(D)],[P+W-3,yAt(D+flap)],[P+3,yAt(D+flap)]],flapMap,"flap");
+    put(id+"Tab",[[M-tw/2,yAt(D+flap)],[M-tw/2+.5,yAt(D+flap+lt)],[M+tw/2-.5,yAt(D+flap+lt)],[M+tw/2,yAt(D+flap)]],tongueMap,"tab");
+  };
+  cap(false,4,5);cap(true,5,6);
+  return {panels,angles:{A,B,C,mir,seam,seamTab}};
+}
+function makeFold3D(s,camera,t,focus=false){
+  const net=getNet(s);
+  if(net.reason)return '<rect width="640" height="355" fill="#edf5f5"/><text x="320" y="165" text-anchor="middle" font-size="14" fill="#607079">当前尺寸无法生成一体插扣结构</text>';
+  const geo=foldGeometry(net,t), ps=focus?geo.panels.filter(p=>p.id.startsWith("wall")||p.id==="mirror"||p.id.startsWith("ear")||["slot4","slot5"].includes(p.id)):geo.panels;
+  const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),cp=Math.cos(camera.pitch),sp=Math.sin(camera.pitch);
+  const raw=([x,y,z])=>{const a=x*cy+y*sy,b=-x*sy+y*cy;return[a,-z*cp-b*sp,b*cp-z*sp]};
+  const all=ps.flatMap(p=>p.points.map(raw)),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+  const scale=Math.min(560/Math.max(1,right-left),263/Math.max(1,bottom-top));
+  const proj=p=>{const q=raw(p);return [320+(q[0]-(left+right)/2)*scale,184+(q[1]-(top+bottom)/2)*scale]};
+  const path=pts=>pts.map((p,i)=>{const q=proj(p);return(i?"L":"M")+q[0].toFixed(2)+" "+q[1].toFixed(2)}).join(" ")+" Z ";
+  const styles={shell:["#c8e0e5",.38,"#648d9a",1.3],mirror:["#38b6c6",.58,"#087f97",1.9],flap:["#b2cad0",.65,"#658a96",1.25],tab:["#f3b35c",.94,"#a66318",1.4],slot:["#fff1d0",.94,"#c17b24",1.7]};
+  let svg='<defs><linearGradient id="foldBg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f8fbfb"/><stop offset="1" stop-color="#e9f3f3"/></linearGradient></defs><rect width="640" height="355" fill="url(#foldBg)"/>';
+  const label=(x,y,text,size=11,c="#385b66",anchor="middle")=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+size+'" fill="'+c+'" font-weight="650" text-anchor="'+anchor+'" font-family="system-ui,sans-serif">'+esc(text)+'</text>';
+  const sorted=ps.filter(p=>p.style!=="slot").map(p=>({...p,depth:p.points.reduce((v,q)=>v+raw(q)[2],0)/p.points.length})).sort((a,b)=>b.depth-a.depth);
+  for(const p of sorted){
+    const [fill,op,stroke,w]=styles[p.style];
+    svg+='<path d="'+path(p.points)+p.holes.map(path).join("")+'" fill-rule="evenodd" fill="'+fill+'" fill-opacity="'+op+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+  }
+  // Slots are outlined atop translucent shells, so their relationship with tabs stays visible.
+  for(const p of ps.filter(p=>p.style==="slot"))svg+='<path d="'+path(p.points)+'" fill="#fff0ce" fill-opacity=".27" stroke="#c17b24" stroke-width="1.7" stroke-linejoin="round"/>';
+  // Draw ears and tongues on top as see-through highlights, not simulated collision resolution.
+  for(const p of ps.filter(p=>p.style==="tab"))svg+='<path d="'+path(p.points)+'" fill="#f3b35c" fill-opacity=".7" stroke="#a66318" stroke-width="1.25"/>';
+  if(t<.13){
+    for(const p of ps.filter(p=>p.labelPoint)){const q=proj(p.labelPoint);svg+=label(q[0],q[1]+3,p.label,Math.max(9,Math.min(12,scale*5)))}
+    // At the exact flat state add the original net fold lines, all in the same sheet plane.
+    if(t<.001)for(const [a,b] of net.folds){const p=proj([a[0],net.D,net.H-a[1]]),q=proj([b[0],net.D,net.H-b[1]]);svg+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#547b8b" stroke-width="1.4" stroke-dasharray="4 3"/>'}
+  }else{
+    const m=ps.find(p=>p.id==="mirror"),q=proj(m.labelPoint);
+    svg+=label(q[0],q[1]-7,t>=1?"45° 分光片":"折起分光片",11,"#087384");
+    if(t>=1&&t<=3.15) {
+      for(const p of ps.filter(p=>p.id==="earL"||p.id==="earR")){
+        const a=p.points.reduce((r,q)=>r.map((v,i)=>v+q[i]/p.points.length),[0,0,0]), b=proj(a);
+        svg+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="8" fill="none" stroke="#a66318" stroke-width="1.5" stroke-dasharray="3 2"/>';
+      }
+      for(const p of ps.filter(p=>p.id==="slot4"||p.id==="slot5")){
+        const a=p.points.reduce((r,q)=>r.map((v,i)=>v+q[i]/p.points.length),[0,0,0]),b=proj(a);
+        svg+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="8" fill="none" stroke="#a66318" stroke-width="1.5"/>';
+      }
+    }
+  }
+  const k=Math.ceil(t-.0001);
+  svg+='<rect x="12" y="10" width="194" height="32" rx="7" fill="#fff" fill-opacity=".94" stroke="#d6e5e7"/>'+label(21,30,FOLD_STEPS[k][0],12,"#20535e","start");
+  if(focus){
+    const marks=ps.filter(p=>p.id==="earL"||p.id==="earR").map(p=>{const c=p.points.reduce((r,q)=>r.map((v,i)=>v+q[i]/p.points.length),[0,0,0]);return {id:p.id,at:proj(c)}}).sort((a,b)=>a.at[0]-b.at[0]);
+    marks.forEach((p,i)=>{const [x,y]=p.at,xx=i===0?Math.max(66,x-62):Math.min(574,x+62),yy=Math.max(66,Math.min(305,y-32));svg+='<line x1="'+x+'" y1="'+y+'" x2="'+xx+'" y2="'+yy+'" stroke="#a66318" stroke-width="1.4"/><rect x="'+(xx-57)+'" y="'+(yy-13)+'" width="114" height="21" rx="5" fill="#fff4df" stroke="#d6aa69"/>'+label(xx,yy+1,p.id==="earL"?"左耳 ↔ 左斜槽":"右耳 ↔ 右斜槽",10.5,"#82521c")});
+  }
+  svg+=label(628,343,focus?"定位特写 · 隐藏上下盖与外部扣舌":"拖动旋转 · 折叠几何示意",10.5,"#607d86","end");
+  return svg;
+}
+function updateFoldControls(){
+  const k=Math.max(0,Math.min(6,Math.ceil(foldProgress-.0001)));
+  $("foldRange").value=foldProgress;
+  $("foldPlay").textContent=foldRunning?"Ⅱ 暂停":foldProgress>=6?"↻ 重播":"▶ 播放";
+  $("foldPrev").disabled=foldProgress<=0;$("foldNext").disabled=foldProgress>=6;
+  const ok=!!state&&!getNet(state).reason;
+  for(const id of ["foldPlay","foldRange","foldReset","foldFocus"])$(id).disabled=!ok;
+  if(!ok){$("foldPrev").disabled=true;$("foldNext").disabled=true}
+  $("foldFocus").textContent=foldFocus?"退出特写":"定位特写";$("foldFocus").setAttribute("aria-pressed",String(foldFocus));
+  $("foldInstruction").innerHTML=ok?'<strong>'+FOLD_STEPS[k][0]+'</strong>'+FOLD_STEPS[k][1]+(foldFocus?'（已隐藏上下盖与外部扣舌，便于查看定位耳。）':''):'当前尺寸无法演示一体插扣结构，请调整输入。';
+  document.querySelectorAll(".fold-step").forEach(b=>{b.disabled=!ok;b.classList.toggle("on",Number(b.dataset.step)===k);b.setAttribute("aria-current",Number(b.dataset.step)===k?"step":"false")});
+}
+function stopFold(){foldRunning=false;if(foldFrame)cancelAnimationFrame(foldFrame);foldFrame=0;foldTime=0}
+function seekFold(t){stopFold();foldFocus=false;foldProgress=Math.max(0,Math.min(6,t));update3d()}
+function setPreview(mode){stopFold();foldFocus=false;previewMode=mode;if(mode==="fold"){foldProgress=0;viewMode="iso";cam={...CAMERA.iso}}update3d()}
+function playFold(){
+  if(!state||getNet(state).reason)return;
+  foldFocus=false;if(foldProgress>=6)foldProgress=0;foldRunning=true;foldTime=0;
+  const tick=now=>{if(!foldRunning)return;if(foldTime)foldProgress=Math.min(6,foldProgress+Math.min(100,now-foldTime)/2050);foldTime=now;
+    if(foldProgress>=6){stopFold();update3d();return}update3d();foldFrame=requestAnimationFrame(tick)};
+  foldFrame=requestAnimationFrame(tick);
+}
+
+function update3d(){
+  const el=$("preview3d");if(!el)return;
+  const fold=previewMode==="fold";
+  $("foldControls").hidden=!fold;
+  $("rays").disabled=fold;
+  document.querySelectorAll(".preview-mode").forEach(b=>{const on=b.dataset.preview===previewMode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+  if(fold)updateFoldControls();
+  if(!state){el.innerHTML='<rect width="640" height="355" fill="#edf5f5"/><text x="320" y="180" text-anchor="middle" fill="#607079" font-size="15">请输入有效尺寸</text>';return}
+  el.innerHTML=fold?makeFold3D(state,cam,foldProgress,foldFocus):make3D(state,cam,$("rays").checked!==false);
+  el.setAttribute("aria-label","可旋转的"+(orientation==="portrait"?"竖屏":"横屏")+"分光盒几何模型，外尺寸"+fmt(state.W)+"×"+fmt(state.D)+"×"+fmt(state.D)+"毫米");
+  document.querySelectorAll(".view-btn").forEach(b=>{const on=b.dataset.view===viewMode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})
+}
+
+function calculate(p){
+  const {w,d,t,m,mode}=p;
+  if(![w,d,t,m].every(Number.isFinite)||w<5||d<5||w>500||d>500||t<.2||t>2||m<0||m>10)throw Error("请输入有效尺寸：长宽 5–500 mm，厚度 0.2–2 mm，余量 0–10 mm。");
+  const W=mode==="screen"?w+2*m+2*t:w,D=mode==="screen"?d+2*m+2*t:d;
+  const iw=W-2*t,id=D-2*t,diagW=iw-.2,diagL=Math.SQRT2*id-t-.4;
+  if(iw<=0||id<=0||diagW<=0||diagL<=0)throw Error("目标尺寸太小，无法满足板厚和装配余量。");
+  const items=[{code:"A",name:"顶板、底板",qty:2,w:W,h:D},{code:"B",name:"左侧板、右侧板",qty:2,w:D,h:id},{code:"C",name:"前板、后板",qty:2,w:iw,h:id},{code:"D",name:"45° 分光片",qty:1,w:diagW,h:diagL}];
+  return {...p,W,D,iw,id,items};
+}
+function expand(s){return s.items.flatMap(i=>Array.from({length:i.qty},(_,j)=>({...i,id:i.code+(i.qty===1?"":j+1)})))}
+function orientations(p){return [{...p,pw:p.w,ph:p.h,rot:false},{...p,pw:p.h,ph:p.w,rot:true}]}
+function packFlat(s){
+  const parts=expand(s),row1=[...parts.slice(0,2),parts[6]],row2=parts.slice(2,6);
+  const a=row1.map((p,i)=>orientations(p)[i===2?1:0]),b=row2.map(p=>orientations(p)[0]);
+  const width=r=>r.reduce((q,p)=>q+p.pw,0),height=r=>Math.max(...r.map(p=>p.ph));
+  if(width(a)<=PAGE.uw&&width(b)<=PAGE.uw&&height(a)+height(b)<=PAGE.uh){
+    let y=PAGE.y;
+    const placed=[];
+    for(const row of [a,b]){const h=height(row);let x=PAGE.x;for(const p of row){placed.push({...p,x,y:y+h-p.ph});x+=p.pw}y+=h}
+    return {pages:[placed],oversize:[],strategy:"共边整条裁切"};
+  }
+  const sheets=[],oversize=[];
+  for(const p of [...parts].sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h))){
+    const variants=orientations(p).filter(o=>o.pw<=PAGE.uw&&o.ph<=PAGE.uh);
+    if(!variants.length){oversize.push(p);continue}
+    let placed=false;
+    for(const sh of sheets){
+      for(const r of sh.rows){
+        const v=variants.filter(v=>v.ph<=r.h+1e-8&&v.pw<=PAGE.uw-r.used+1e-8).sort((a,b)=>b.pw-a.pw)[0];
+        if(v){sh.parts.push({...v,x:PAGE.x+r.used,y:r.y});r.used+=v.pw;placed=true;break}
+      }
+      if(placed)break;
+      const v=variants.filter(v=>v.ph<=PAGE.uh-sh.used+1e-8).sort((a,b)=>a.ph-b.ph)[0];
+      if(v){sh.rows.push({y:PAGE.y+sh.used,h:v.ph,used:v.pw});sh.parts.push({...v,x:PAGE.x,y:PAGE.y+sh.used});sh.used+=v.ph;placed=true;break}
+    }
+    if(!placed){const v=variants.sort((a,b)=>a.ph-b.ph)[0];sheets.push({used:v.ph,rows:[{y:PAGE.y,h:v.ph,used:v.pw}],parts:[{...v,x:PAGE.x,y:PAGE.y}]})}
+  }
+  return {pages:sheets.map(s=>s.parts),oversize,strategy:"自动分张排版"};
+}
+function validateFlat(pages){
+  for(const a of pages){
+    for(const p of a)if(p.x<PAGE.x-1e-6||p.y<PAGE.y-1e-6||p.x+p.pw>PAGE.x+PAGE.uw+1e-6||p.y+p.ph>PAGE.y+PAGE.uh+1e-6)return false;
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+      const p=a[i],q=a[j],xx=Math.min(p.x+p.pw,q.x+q.pw)-Math.max(p.x,q.x),yy=Math.min(p.y+p.ph,q.y+q.ph)-Math.max(p.y,q.y);
+      if(xx>1e-6&&yy>1e-6)return false;
+    }
+  }return true;
+}
+function getNet(s){
+  const W=s.W-s.t,D=s.D-s.t,H=D,L=2*(W+D),P=W+D,M=P+W/2;
+  if(W<20||D<23)return {reason:"一体插扣需要足够的槽孔边距。当前尺寸过小，建议采用分片裁切或无插扣的折叠结构。"};
+  const flap=4.5,st=3.5,lt=3,sw=5,tw=8,dm=.35,ear=1.2,earw=4.5,f=.72,dl=Math.SQRT2*D-.8,ss=f*Math.SQRT2*D,ta=H+ss-earw/2,tb=H+ss+earw/2,j1=.29*H,j2=.67*H;
+  if(dl<=ss+earw/2||j1-sw/2<=1||j2+sw/2>=H-1)return{reason:"槽孔位置或折叠空间不足，请使用分片方案。"};
+  const outline=[[0,0],[P,0],[P,-D],[P+2,-D],[P+3,-D-flap],[M-tw/2,-D-flap],[M-tw/2+.5,-D-flap-lt],[M+tw/2-.5,-D-flap-lt],[M+tw/2,-D-flap],[P+W-3,-D-flap],[P+W-2,-D],[P+W,-D],[P+W,0],[L,0],[L+flap,1]];
+  for(const j of [j1,j2])outline.push([L+flap,j-sw/2],[L+flap+st,j-sw/2+.5],[L+flap+st,j+sw/2-.5],[L+flap,j+sw/2]);
+  outline.push([L+flap,H-1],[L,H],[P+W,H],[P+W,H+D],[P+W-2,H+D],[P+W-3,H+D+flap],[M+tw/2,H+D+flap],[M+tw/2-.5,H+D+flap+lt],[M-tw/2+.5,H+D+flap+lt],[M-tw/2,H+D+flap],[P+3,H+D+flap],[P+2,H+D],[P,H+D],[P,H],[W-dm,H],[W-dm,ta],[W+ear,ta],[W+ear,tb],[W-dm,tb],[W-dm,H+dl],[dm,H+dl],[dm,tb],[-ear,tb],[-ear,ta],[dm,ta],[dm,H],[0,H]);
+  const folds=[...([W,W+D,2*W+D,L].map(u=>[[u,0],[u,H]])),[[P,0],[P+W,0]],[[P,H],[P+W,H]],[[dm,H],[W-dm,H]]];
+  for(const v of [-D,H+D])folds.push([[P+2,v],[P+W-2,v]]);
+  for(const v of [-D-flap,H+D+flap])folds.push([[M-tw/2,v],[M+tw/2,v]]);
+  for(const j of [j1,j2])folds.push([[L+flap,j-sw/2],[L+flap,j+sw/2]]);
+  const slotW=s.t+.6,vr=(1-f)*H,ru=W+f*D,lu=2*W+D+(1-f)*D;
+  const slots=[{x:flap,y:j1,l:5.8,w:slotW,a:90},{x:flap,y:j2,l:5.8,w:slotW,a:90},{x:W/2,y:flap,l:8.8,w:slotW,a:0},{x:W/2,y:H-flap,l:8.8,w:slotW,a:0},{x:ru,y:vr,l:5.6,w:slotW,a:-45},{x:lu,y:vr,l:5.6,w:slotW,a:45}];
+  const labels=[{x:W/2,y:H/2,t:"后板"},{x:W+D/2,y:H*.63,t:"侧板"},{x:M,y:H/2,t:"正面"},{x:2*W+D+D/2,y:H*.63,t:"侧板"},{x:M,y:-D/2,t:"顶盖"},{x:M,y:H+D/2,t:"底盖"},{x:W/2,y:H+dl*.43,t:"内置45°分光片"},{x:W/2,y:H+dl*.43+4.6,t:fmt(W-.7)+" × "+fmt(dl)},{x:ru,y:vr-3.7,t:"D槽",small:true},{x:lu,y:vr-3.7,t:"D槽",small:true}];
+  const minX=Math.min(...outline.map(p=>p[0])),maxX=Math.max(...outline.map(p=>p[0])),minY=Math.min(...outline.map(p=>p[1])),maxY=Math.max(...outline.map(p=>p[1]));
+  const width=maxX-minX,height=maxY-minY,fit=width<=PAGE.uw&&height<=PAGE.uh,rotate=!fit&&height<=PAGE.uw&&width<=PAGE.uh;
+  return {outline,folds,slots,labels,minX,minY,width,height,fit:fit||rotate,rotate,dl,W,D,H,L,P,M,flap,st,lt,sw,tw,dm,ear,earw,f,ss,ta,tb,j1,j2};
+}
+function line(x1,y1,x2,y2,dashed=false,stroke=.25){return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="#222" stroke-width="${stroke}" ${dashed?'stroke-dasharray="1.1 .9"':''}/>`}
+function svgText(x,y,t,size=3,anchor="middle",weight=400){return `<text x="${n(x)}" y="${n(y)}" font-family="Arial, sans-serif" font-size="${size}" fill="#222" font-weight="${weight}" text-anchor="${anchor}">${esc(t)}</text>`}
+function svgRect(x,y,w,h,stroke=.23){return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" stroke="#222" stroke-width="${stroke}"/>`}
+function sheet(content,title,index,total){
+  let out=`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="white"/>`;
+  out+=svgText(8,9,title,4.2,"start",700)+svgText(8,14,"A4 / 100% / "+(state.orientation==="portrait"?"竖屏":"横屏")+" / "+fmt(state.W)+"×"+fmt(state.D)+"×"+fmt(state.D)+" mm / PET "+fmt(state.t)+" mm / "+index+" / "+total,2.65,"start")+svgText(8,19,"实线裁切；虚线折叠。先检查下方打印校准线。",2.7,"start");
+  out+=content;
+  out+=line(8,284,108,284,false,.3)+line(8,281.5,8,286.5)+line(108,281.5,108,286.5)+svgText(58,290,"100 mm 校准线",2.8);
+  out+=svgRect(178,280,20,10)+svgText(188,286,"20 × 10 校准框",2.2);
+  return out+"</svg>";
+}
+function flatSvg(pages){
+  return pages.map((p,i)=>sheet(p.map(r=>svgRect(r.x,r.y,r.pw,r.ph)+svgText(r.x+r.pw/2,r.y+r.ph/2-1.5,r.id,Math.min(3.8,r.ph/4,r.pw/5),"middle",700)+svgText(r.x+r.pw/2,r.y+r.ph/2+3,fmt(r.w)+" × "+fmt(r.h),Math.min(2.8,r.pw/8,r.ph/5))).join(""),"LYS / 标准分片裁切",i+1,pages.length));
+}
+function netContents(net){
+  const path=net.outline.map((q,i)=>(i?"L":"M")+n(q[0])+" "+n(q[1])).join(" ")+" Z";
+  let svg=`<path d="${path}" fill="none" stroke="#222" stroke-width=".25"/>`;
+  for(const [a,b] of net.folds)svg+=line(...a,...b,true,.2);
+  for(const s of net.slots)svg+=`<rect x="${n(s.x-s.l/2)}" y="${n(s.y-s.w/2)}" width="${n(s.l)}" height="${n(s.w)}" transform="rotate(${s.a} ${n(s.x)} ${n(s.y)})" fill="none" stroke="#222" stroke-width=".22"/>`;
+  for(const l of net.labels)svg+=svgText(l.x,l.y,l.t,l.small?2.3:2.8);
+  return svg;
+}
+function netSheet(net){
+  let transform;
+  if(!net.rotate)transform=`translate(${PAGE.x-net.minX} ${PAGE.y-net.minY})`;
+  else transform=`translate(${PAGE.x+net.height} ${PAGE.y}) rotate(90) translate(${-net.minX} ${-net.minY})`;
+  return sheet(`<g transform="${transform}">${netContents(net)}</g>`,"LYS / 一体折叠插扣",1,1);
+}
+function netSchematic(net){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${net.minX-3} ${net.minY-3} ${net.width+6} ${net.height+6}"><rect x="${net.minX-3}" y="${net.minY-3}" width="${net.width+6}" height="${net.height+6}" fill="white"/>${netContents(net)}</svg>`}
+function controlsHTML(printable=true){return `<div class="actions"><button class="btn" id="svgDownload" ${printable?"":"disabled"}>下载 SVG</button><button class="btn primary" id="printPage" ${printable?"":"disabled"}>打印 / 保存 PDF</button></div>`}
+function render(){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===activeTab));
+  document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on",b.dataset.preset===activePreset));
+  document.querySelectorAll(".orient-btn").forEach(b=>{const on=b.dataset.orientation===orientation;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+  $("directionHint").textContent=orientation==="portrait"?"竖屏：短边作为正面宽度，长边为前后深度。":"横屏：长边作为正面宽度，短边为前后深度。";
+  $("m").disabled=$("mode").value==="outer";
+  currentPages=[];const out=$("content");
+  try{const dims=orientedDims(Number($("w").value),Number($("d").value),orientation);state=calculate({mode:$("mode").value,...dims,t:Number($("t").value),m:Number($("m").value),orientation});$("err").textContent=""}
+  catch(e){stopFold();state=null;$("err").textContent=e.message;$("overall").textContent="–";out.innerHTML="<p class='warning'>请先检查输入尺寸。</p>";update3d();return}
+  const sig=[state.W,state.D,state.t,state.orientation].join("|");
+  if(sig!==foldSignature){stopFold();foldProgress=0;foldFocus=false;foldSignature=sig}
+  const s=state;$("overall").textContent=fmt(s.W)+" × "+fmt(s.D)+" × "+fmt(s.D)+" mm";update3d();
+  if(activeTab==="list"){
+    out.innerHTML=`<div class="headline"><div><h2>七片式裁切清单</h2><p>已扣除板厚，分光片含少量装配余量。</p></div><button class="btn" id="csv">下载 CSV</button></div><table><thead><tr><th>编号 / 部件</th><th>裁切尺寸（mm）</th><th>数量</th></tr></thead><tbody>${s.items.map(i=>`<tr><td>${i.code} · ${i.name}</td><td>${fmt(i.w)} × ${fmt(i.h)}</td><td>${i.qty}</td></tr>`).join("")}</tbody></table><div class="summary-bar"><div class="data"><span>总板件数</span><strong>7 片</strong></div><div class="data"><span>内部有效空间</span><strong>${fmt(s.iw)} × ${fmt(s.id)} mm</strong></div></div><div class="note">先干装验证，再固定外壳。普通透明 PET 并非镀膜光学分光器，亮度和重影请以实物为准。</div>`;
+    $("csv").onclick=()=>download("LYS-分光盒-"+orientation+"-裁切清单.csv","\uFEFF编号,部件,宽mm,长mm,数量\n"+s.items.map(i=>[i.code,i.name,fmt(i.w),fmt(i.h),i.qty].join(",")).join("\n"),"text/csv;charset=utf-8");
+    return;
+  }
+  if(activeTab==="a4"){
+    const p=packFlat(s);if(!validateFlat(p.pages))throw Error("排版校验失败");
+    currentPages=flatSvg(p.pages);
+    const ok=p.oversize.length===0;
+    out.innerHTML=`<div class="headline"><div><h2>A4 标准分片裁切</h2><p>${p.strategy} · ${p.pages.length} 张 A4 · 保持实际比例</p></div>${controlsHTML(ok&&p.pages.length>0)}</div>${ok?'<p class="good">全部 7 片零件可按 A4 排版。</p>':`<div class="warning">有 ${p.oversize.length} 片零件超过 A4 可打印范围（${p.oversize.map(x=>x.id).join("、")}）。请使用更大纸张，不能缩小比例后裁切。下方仅供部分排版预览。</div>`}<div class="legend"><span><i class="legline"></i>裁切实线</span><span>相邻板件共用切线</span></div>${currentPages.length?'<div class="pages">'+currentPages.map(p=>'<div class="paper">'+p+'</div>').join("")+'</div>':""}<div class="note">打印时选择 A4、实际大小 100%、关闭页眉页脚。打印后先测量 100 mm 校准线。</div>`;
+    bindActions(ok);return;
+  }
+  const net=getNet(s);
+  if(net.reason){out.innerHTML=`<div class="headline"><div><h2>一体折叠插扣</h2><p>V3 全一体候选结构</p></div></div><div class="warning">${esc(net.reason)}</div>`;return}
+  // V3 slot offsets are based on 0.5 mm PET. Other thicknesses are explicitly unvalidated.
+  const materialOK=Math.abs(s.t-.5)<1e-8;const printable=net.fit&&materialOK;
+  if(printable) currentPages=[netSheet(net)];
+  out.innerHTML=`<div class="headline"><div><h2>一体折叠插扣展开图</h2><p>外壳与内置分光片一体 · 1 片 · 6 个插槽</p></div>${controlsHTML(printable)}</div>
+  ${!materialOK?'<div class="warning">当前 V3 插扣规则按 0.5 mm PET 建立。其他板厚仅展示几何参考，不提供正式 1:1 裁切模板。</div>':""}
+  ${!net.fit?'<div class="warning">完整展开图超过 A4 可打印范围。不能缩放后裁切；可改用更大板材或七片式 A4 方案。</div>':""}
+  ${printable?'<p class="good">整件可放在一张 A4 上。零胶带为设计目标，尚待实物试装。</p>':""}
+  <div class="legend"><span><i class="legline"></i>外轮廓</span><span><i class="legline dashed"></i>折线，不切断</span><span><i class="legslot"></i>槽孔</span></div>
+  <div class="pages"><div class="paper">${printable?currentPages[0]:netSchematic(net)}</div></div>
+  <div class="actions" style="margin-top:12px"><button id="showFold" class="btn primary">查看 3D 折叠组装动画</button></div><ol class="steps"><li>裁下整体并切出六个内部槽孔。</li><li>分光片从后板下沿向内折起，保持反光面平整。</li><li>两侧板围拢，让分光片定位耳穿入45°斜槽。</li><li>插入侧边扣舌，再合上下盖。</li></ol><div class="note">插扣、折弯半径、回弹均没有实物验证。先做 Mini，必要时补一小段透明胶带。</div>`;
+  bindActions(printable);
+  $("showFold").onclick=()=>{setPreview("fold");$("preview3d").scrollIntoView({behavior:"smooth",block:"center"})};
+}
+function bindActions(ok){
+  if($("svgDownload"))$("svgDownload").onclick=()=>{if(ok)currentPages.forEach((svg,i)=>setTimeout(()=>download("LYS-PET-"+orientation+"-"+activeTab+"-"+(i+1)+".svg",svg,"image/svg+xml;charset=utf-8"),i*150))};
+  if($("printPage"))$("printPage").onclick=()=>{if(!ok)return;$("printer").innerHTML=currentPages.map(p=>'<div class="print-sheet">'+p+'</div>').join("");window.print()};
+}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{activePreset=b.dataset.preset;const p=PRESETS[activePreset];$("mode").value=p.mode;$("w").value=p.w;$("d").value=p.d;$("t").value=.5;$("m").value=.5;render()}));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;render()}));
+document.querySelectorAll(".orient-btn").forEach(b=>b.addEventListener("click",()=>{orientation=b.dataset.orientation;render()}));
+document.querySelectorAll(".view-btn").forEach(b=>b.addEventListener("click",()=>{viewMode=b.dataset.view;cam={...CAMERA[viewMode]};update3d()}));
+$("rays").addEventListener("change",update3d);
+document.querySelectorAll(".preview-mode").forEach(b=>b.addEventListener("click",()=>setPreview(b.dataset.preview)));
+document.querySelectorAll(".fold-step").forEach(b=>b.addEventListener("click",()=>seekFold(Number(b.dataset.step))));
+$("foldPlay").addEventListener("click",()=>{if(foldRunning)stopFold();else playFold();update3d()});
+$("foldRange").addEventListener("input",()=>seekFold(Number($("foldRange").value)));
+$("foldPrev").addEventListener("click",()=>seekFold(Math.max(0,Math.ceil(foldProgress-.001)-1)));
+$("foldNext").addEventListener("click",()=>seekFold(Math.min(6,Math.floor(foldProgress+.001)+1)));
+$("foldReset").addEventListener("click",()=>seekFold(0));
+$("foldFocus").addEventListener("click",()=>{stopFold();foldFocus=!foldFocus;if(foldFocus){foldProgress=3;viewMode="iso";cam={...CAMERA.iso}}update3d()});
+for(const id of ["mode","w","d","t","m"])$(id).addEventListener("input",()=>{activePreset="";render()});
+const stage=$("preview3d");let drag=null;
+stage.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,yaw:cam.yaw,pitch:cam.pitch,id:e.pointerId};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;viewMode="custom";cam={yaw:drag.yaw+(e.clientX-drag.x)*.009,pitch:Math.max(-.8,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*.009))};update3d()});
+function stopDrag(){drag=null}stage.addEventListener("pointerup",stopDrag);stage.addEventListener("pointercancel",stopDrag);stage.addEventListener("lostpointercapture",stopDrag);
+stage.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;e.preventDefault();if(e.key==="Home"){viewMode="iso";cam={...CAMERA.iso}}else{viewMode="custom";cam.yaw+=(e.key==="ArrowRight"?.12:e.key==="ArrowLeft"?-.12:0);cam.pitch=Math.max(-.8,Math.min(Math.PI/2,cam.pitch+(e.key==="ArrowDown"?.12:e.key==="ArrowUp"?-.12:0)))}update3d()});
+window.LYSPET={calculate,packFlat,validateFlat,getNet,orientedDims,make3D,makeFold3D,foldGeometry,FOLD_STEPS,PRESETS,PAGE,CAMERA};
+render();
+</script>
+</body>
+</html>
